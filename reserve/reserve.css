@@ -35,6 +35,7 @@ main.rbp-main.has-bar { padding-bottom: 24px; }
 .rbp-pill.indica { color: #6D28D9; border: 1px solid #DDD3FA; background: #F6F3FF; }
 .rbp-pill.sativa { color: #B45309; border: 1px solid #F5D7B5; background: #FFF7EE; }
 .rbp-pill.hybrid { color: #15803D; border: 1px solid #C7EBD3; background: #F0FBF4; }
+.rbp-beta { display: inline-block; margin: 0 6px; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #FFFFFF; background: #C8102E; border-radius: 4px; padding: 2px 6px; white-space: nowrap; vertical-align: 2px; }
 .rbp-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--body); margin: 6px 0 14px; }
 .rbp-legend > span { display: inline-flex; gap: 8px; align-items: center; }
 
@@ -94,6 +95,8 @@ main.rbp-main.has-bar { padding-bottom: 24px; }
 .rbp-name { font-weight: 700; font-size: 15px; margin-right: 8px; }
 
 /* qty control */
+/* Phones: quick taps on +/- were read as a double-tap and zoomed the page. This turns off double-tap zoom on the portal only; pinch-to-zoom still works. */
+html, .rbp-q, .rbp-q button, button { touch-action: manipulation; }
 .rbp-q { display: inline-flex; align-items: stretch; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); background: #FFFFFF; }
 .rbp-q button { width: 40px; height: 34px; border: 0; background: #FFFFFF; font-size: 12px; font-weight: 700; color: var(--ink); padding: 0; }
 .rbp-q button:hover { background: var(--bg); }
@@ -109,6 +112,7 @@ main.rbp-main.has-bar { padding-bottom: 24px; }
 .rbp-sc { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
 .rbp-sc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 -12px 10px; padding: 0 12px 10px; border-bottom: 1px solid var(--line); }   /* thin line under the strain name */
 .rbp-sc-top b { font-size: 15px; }
+.rbp-sc-kind { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; color: var(--red); margin-bottom: 3px; }   /* phones: Flower / Pre-rolls on every strain card */
 .rbp-sizerow { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; gap: 8px; }
 .rbp-sizerow > span { font-size: 13.5px; font-weight: 600; }
 .rbp-sizerow > span i { font-style: normal; color: var(--mute); font-weight: 400; }
@@ -318,3 +322,18 @@ main.rbp-main.has-bar { padding-bottom: 24px; }
 .rbp-mine-row b { font-size: 14px; margin-right: 8px; }
 .rbp-mine-row .rbp-meta { margin: 0; font-size: 13px; }
 .rbp-mine .rbp-textlink { font-size: 13px; }
+
+/* Review + sent: each week's items grouped by size under a small red label, with the price once */
+.rbp-zhead { display: flex; align-items: baseline; gap: 8px; margin: 0 20px; padding: 22px 0 4px; }
+.rbp-zhead b { font-family: 'Space Mono', monospace; text-transform: uppercase; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: var(--red); }
+.rbp-zhead span { font-size: 13px; color: var(--mute); }
+.rbp-zhead + .rbp-ritem { border-top: 0; }
+.rbp-ritem-sum { flex-wrap: nowrap; }
+.rbp-ritem-sum .rbp-ritem-name { flex: 1; }
+.rbp-sumq { font-size: 14px; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rbp-ritem-sum .rbp-line { min-width: 92px; }
+.rbp-odd { color: var(--red) !important; }   /* a strain priced differently from this shop's usual price for the size */
+@media (max-width: 720px) {
+  .rbp-zhead { margin: 0 16px; }
+  .rbp-ritem-sum .rbp-line { min-width: 76px; }
+}

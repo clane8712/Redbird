@@ -43,7 +43,7 @@ header{position:sticky;top:0;z-index:50}
   header nav[aria-label="Main"] a span { margin-left: 8px !important; }
 }
 </style>
-<link rel="stylesheet" href="reserve.css?v=29">
+<link rel="stylesheet" href="reserve.css?v=beta1119">
 </head>
 <body>
 <header style="background: rgb(255, 255, 255); border-bottom: 1px solid rgba(0, 0, 0, 0.08);">
@@ -53,10 +53,9 @@ header{position:sticky;top:0;z-index:50}
         <img src="../img/e3c029787746d07f7ac7aabb57e33d83.svg" alt="Redbird" style="height: 32px; width: auto; display: block;">
       </a>
       <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 0%;">
-        <a href="../#products" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgb(85, 85, 85); text-decoration: none;">Products</a>
         <a href="../#strains" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgb(85, 85, 85); text-decoration: none;">Strains</a>
         <a href="../#beta" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgb(85, 85, 85); text-decoration: none;">Beta</a>
-        <a href="../#drops" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgb(85, 85, 85); text-decoration: none;">Drops</a>
+        <a href="../#drops" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgb(85, 85, 85); text-decoration: none;">Drops</a><a href="../#where" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgb(85, 85, 85); text-decoration: none;">Finder</a>
         <a href="../#contact" style="padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgb(85, 85, 85); text-decoration: none;">Contact</a>
       </nav>
       <div style="display: flex; align-items: center; gap: 10px;">
@@ -78,13 +77,12 @@ header{position:sticky;top:0;z-index:50}
         </a>
         <nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 14px;">
           <a href="../" style="color: rgb(255, 255, 255); text-decoration: none;">Home</a>
-          <a href="../#products" style="color: rgb(255, 255, 255); text-decoration: none;">Products</a>
           <a href="../#strains" style="color: rgb(255, 255, 255); text-decoration: none;">Strains</a>
           <a href="../#beta" style="color: rgb(255, 255, 255); text-decoration: none;">Beta</a>
-          <a href="../#drops" style="color: rgb(255, 255, 255); text-decoration: none;">Drops</a>
+          <a href="../#drops" style="color: rgb(255, 255, 255); text-decoration: none;">Drops</a><a href="../#where" style="color: rgb(255, 255, 255); text-decoration: none;">Finder</a>
           <a href="../#contact" style="color: rgb(255, 255, 255); text-decoration: none;">Contact</a>
           <a href="./" style="color: rgb(255, 255, 255); text-decoration: none;">For Retailers</a>
-          <a href="../#home" style="color: rgb(255, 255, 255); text-decoration: none;">Privacy</a>
+          <a href="../#privacy" style="color: rgb(255, 255, 255); text-decoration: none;">Privacy</a>
           <a href="https://www.instagram.com/redbird_wa/" target="_blank" rel="noopener" style="color: rgb(255, 255, 255); text-decoration: none;">Instagram</a>
         </nav>
       </div>
@@ -96,7 +94,7 @@ header{position:sticky;top:0;z-index:50}
       </div>
     </div>
   </footer>
-<script src="reserve.js?v=29"></script>
+<script src="reserve.js?v=beta1119"></script>
 <!-- 21+ age gate: birthday check before anyone sees the site. Remembered on this device for 30 days. -->
 <style>
 #rb-age { position: fixed; inset: 0; z-index: 9999; background: rgba(17,17,17,0.94); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: 'DM Sans', sans-serif; }
@@ -148,6 +146,7 @@ header{position:sticky;top:0;z-index:50}
   var ok = false;
   try { ok = Number(localStorage.getItem(KEY) || 0) > Date.now(); } catch (e) {}
   if (/[?&]agecheck\b/.test(location.search)) ok = false;   // ?agecheck shows it again (for testing)
+  if (/[?&]unsub=/.test(location.search)) ok = true;         // Nov 18: an unsubscribe link from our emails never sits behind the age check
   if (ok) return;
   gate.hidden = false;
   var m = document.getElementById('rb-m'), d = document.getElementById('rb-d'), y = document.getElementById('rb-y');
