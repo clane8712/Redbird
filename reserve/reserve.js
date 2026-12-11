@@ -64,6 +64,31 @@
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
   // Nov 19: Beta Bud strains (new genetics in small runs) get a small red tag, same as on the website
   function betaTag(x) { return x && x.b ? '<span class="rbp-beta">Beta Bud</span>' : ''; }
+  // Dec 10: every strain shows a tile (type colour band, β for Beta; the same tiles as Cultivera), built by the website
+  // on its own. The colour always follows this menu's type: strains with art have a tile in each type colour, Beta
+  // strains without art get the β tile, and any other strain without art gets the plain Redbird tile.
+  var TIX = null;
+  function thumbOf(x) {
+    if (!x || !TIX) return '';
+    var t = String(x.t || ''), T = t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+    var own = TIX.strains[x.n], v = TIX.variants[x.n];
+    if (!/^(Indica|Sativa|Hybrid)$/.test(T)) {               // menu has no type: use the website's own tile if there is one
+      var g = own && (own.files || []).filter(function (p) { return /\/General\//.test(p); })[0];
+      return g ? '/' + g : '';
+    }
+    if (v && v[T]) return '/' + v[T];
+    if (x.b && TIX.strains['Beta ' + T]) return '/' + TIX.strains['Beta ' + T].files.filter(function (p) { return /\/General\//.test(p); })[0];
+    return TIX.plain[T] ? '/' + TIX.plain[T] : '';
+  }
+  function tile(x, cls) { var u = thumbOf(x); return u ? '<img class="rbp-tile' + (cls ? ' ' + cls : '') + '" src="' + u + '" alt="' + esc((x.b ? 'Beta ' : '') + (x.t || '')) + '" width="40" height="40">' : ''; }
+  function tags(x) { return thumbOf(x) ? '' : betaTag(x) + typePill(x.t); }
+  function loadThumbs() {
+    fetch('/img/t/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.strains) return;
+      TIX = { strains: d.strains, variants: d.variants || {}, plain: d.plain || {} };
+      render();
+    }).catch(function () {});
+  }
   function typePill(t) { var k = String(t || '').toLowerCase(); return /^(indica|sativa|hybrid)$/.test(k) ? '<span class="rbp-pill ' + k + '">' + esc(t) + '</span>' : ''; }
   function tag(status) { return status === 'confirmed' ? '<span class="rbp-tag conf">Confirmed</span>' : '<span class="rbp-tag proj">Projected</span>'; }
   // Nov 17: each shop's own prices come from the Portal (per store); fall back to the list price.
@@ -208,7 +233,7 @@
       if (phone()) {
         html += '<div class="rbp-mono rbp-sec">' + SEC_NAME[sec] + '</div>';
         g.list.forEach(function (s) {
-          html += '<div class="rbp-sc"><div class="rbp-sc-top"><div><span class="rbp-mono rbp-sc-kind">' + SEC_NAME[sec] + '</span><b>' + esc(s.n) + '</b>' + betaTag(s) + '</div>' + typePill(s.t) + '</div>' +
+          html += '<div class="rbp-sc"><div class="rbp-sc-top"><div class="rbp-sc-id">' + tile(s) + '<div><span class="rbp-mono rbp-sc-kind">' + SEC_NAME[sec] + '</span><b>' + esc(s.n) + '</b>' + (thumbOf(s) ? '' : betaTag(s)) + '</div></div>' + (thumbOf(s) ? '' : typePill(s.t)) + '</div>' +
             (locked
               ? '<div class="rbp-sizechips"><div>' + g.sizes.map(function (z) { return '<span>' + z.chip + '</span>'; }).join('') + '</div><button type="button" class="rbp-add" data-act="locked">+ Add</button></div>'
               : g.sizes.map(function (z) { return '<div class="rbp-sizerow"><span>' + z.lab + ' <i>· ' + money(priceOf(z)) + '</i></span>' + qctl(id, pid(w, s.n, z.k), z) + '</div>'; }).join('')) + '</div>';
@@ -222,7 +247,7 @@
         html += '<table class="rbp-table"><thead><tr><th class="rbp-mono">' + part[0] + '</th>' +
           zs.map(function (z) { return '<th>' + z.col + (locked ? '' : '<div class="rbp-per">' + money(priceOf(z)) + '/u</div>') + '</th>'; }).join('') + '</tr></thead><tbody>' +
           g.list.map(function (s) {
-            return '<tr><td><span class="rbp-name">' + esc(s.n) + '</span>' + betaTag(s) + typePill(s.t) + '</td>' +
+            return '<tr><td><div class="rbp-nm">' + tile(s) + '<div><span class="rbp-name">' + esc(s.n) + '</span>' + tags(s) + '</div></div></td>' +
               zs.map(function (z) { return '<td>' + qctl(id, pid(w, s.n, z.k), z, locked) + '</td>'; }).join('') + '</tr>';
           }).join('') + '</tbody></table>';
       });
@@ -241,7 +266,7 @@
   function byType(w, act, v) {
     var col = function (label, list) {
       return '<div class="rbp-bytype"><div class="rbp-mono">' + label + '</div><ul>' +
-        list.map(function (x) { return '<li>' + esc(x.n) + betaTag(x) + '</li>'; }).join('') + '</ul></div>';
+        list.map(function (x) { return '<li>' + esc(x.n) + '</li>'; }).join('') + '</ul></div>';   // Dec 10: no Beta tag here (the open week shows the β tile)
     };
     var cols = '';
     // v = what the filters leave showing (signed in); without it, list everything
@@ -424,7 +449,7 @@
             var rows = '';
             (w[z.sec] || []).forEach(function (st) {
               var p = pid(w, st.n, z.k), n = c[p]; if (!n) return;
-              rows += '<div class="rbp-ritem"><div class="rbp-ritem-name"><b>' + esc(st.n) + '</b>' + betaTag(st) + typePill(st.t) + '</div>' +
+              rows += '<div class="rbp-ritem"><div class="rbp-ritem-name">' + tile(st, 'sm') + '<div><b>' + esc(st.n) + '</b>' + tags(st) + '</div></div>' +
                 '<div class="rbp-ritem-ctl">' + qctl(id, p, z) + '<span class="rbp-line" data-line="' + p + '">' + cents(n * priceOf(z)) + '</span>' +
                 '<button type="button" class="rbp-trash" data-act="remove" data-w="' + id + '" data-p="' + p + '" aria-label="Remove ' + esc(st.n) + ' ' + z.name + '" title="Remove">' + TRASH + '</button></div></div>';
             });
@@ -519,13 +544,17 @@
     var head = o.viewing ? esc(r.id) : o.updated ? 'Updated ' + esc(r.id) : 'Thanks, ' + esc(S.who.account);
     var sub = o.viewing ? (changeable ? 'Weeks 14 or more days out can be changed here. For sooner weeks, just reach out to your rep.' : 'These weeks are coming up soon. To make a change, reply to your confirmation email or call your rep.')
       : 'Reservation ' + esc(r.id) + (r.email ? ' · a copy is on its way to ' + esc(r.email) : '');
-    var html = '<div class="rbp-weeks"><section class="rbp-card"><div style="display:flex;gap:14px;align-items:center"><div class="rbp-check">' + (o.viewing ? '#' : '\u2713') + '</div><div><div class="rbp-bebas" style="font-size:30px;line-height:1">' + head + '</div>' +
+    var printed = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    var html = '<div class="rbp-printhead"><img src="../img/e3c029787746d07f7ac7aabb57e33d83.svg" alt="Redbird"><div><b>Reservation ' + esc(r.id) + '</b>' + (S.who && S.who.account ? ' \u00b7 ' + esc(S.who.account) : '') +
+      '<br>Printed ' + esc(printed) + '. Amounts can change up to 14 days before each week.</div></div>';
+    html += '<div class="rbp-weeks"><section class="rbp-card rbp-donehead"><div style="display:flex;gap:14px;align-items:center"><div class="rbp-check">' + (o.viewing ? '#' : '\u2713') + '</div><div><div class="rbp-bebas" style="font-size:30px;line-height:1">' + head + '</div>' +
       '<div class="rbp-meta">' + sub + '</div></div></div></section>';
     html += resItemsHtml(r.items);
     html += '<section class="rbp-card rbp-rcard"><div class="rbp-totals"><div class="rbp-grand" style="border:0;margin:0;padding:0"><span>Total · ' + plural(r.units, 'unit') + '</span><span class="rbp-bebas">' + cents(r.total) + '</span></div></div></section>';
     if (r.notes) html += '<section class="rbp-card rbp-notecard"><div><span class="rbp-mono">Order note</span><p>' + esc(r.notes) + '</p></div></section>';
-    html += (changeable ? '<div class="rbp-actions"><button type="button" class="rbp-btn" data-act="edit">Change reservation</button><button type="button" class="rbp-btn ghost" data-act="askcancel">Cancel reservation</button></div>' +
-      '<p class="rbp-fine">You can change or cancel here up to 14 days before each week. Need a change after that? Reply to your confirmation email or call your rep. We\u2019re happy to help.</p>' : '') +
+    var printBtn = '<button type="button" class="rbp-btn ghost" data-act="print">Print</button>';
+    html += (changeable ? '<div class="rbp-actions"><button type="button" class="rbp-btn" data-act="edit">Change reservation</button><button type="button" class="rbp-btn ghost" data-act="askcancel">Cancel reservation</button>' + printBtn + '</div>' +
+      '<p class="rbp-fine">You can change or cancel here up to 14 days before each week. Need a change after that? Reply to your confirmation email or call your rep. We\u2019re happy to help.</p>' : '<div class="rbp-actions">' + printBtn + '</div>') +
       (S.err ? '<div class="rbp-msg err" role="alert">' + esc(S.err) + '</div>' : '') +
       '<p class="rbp-fine"><button type="button" class="rbp-textlink" data-act="new">Start a new reservation</button></p></div>';
     return html;
@@ -811,6 +840,7 @@
         else modal('Send this reservation?', plural(T.u, 'unit') + ' across ' + plural(T.w, 'delivery week') + ' for ' + money(T.d) + '.', 'Yes, send it', send, 'Go back');
         break;
       case 'edit': editSubmitted(); break;
+      case 'print': window.print(); break;
       case 'resend':
         var rid = el.getAttribute('data-id'); el.disabled = true; el.textContent = 'Sending…';
         postJSON(CFG.PORTAL_API, { action: 'resend', id: rid, email: S.who.email, account: S.who.account }).then(function (r) {
@@ -879,6 +909,7 @@
     var acct = p.get('acct') || p.get('account') || '', email = (p.get('email') || '').trim().toLowerCase();
     var remembered = stored('rb_portal_email');
     render();
+    loadThumbs();
     if (p.get('r') && p.get('t')) { openReservation(p.get('r'), p.get('t')); return; }
     if (c) {
       api({ action: 'context', c: c }).then(function (r) {
